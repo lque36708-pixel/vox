@@ -38,6 +38,13 @@ from colorama import init, Fore
 from yt_dlp import YoutubeDL
 init(autoreset=True)
 
+
+class _NullLogger:
+    def debug(self, msg): pass
+    def info(self, msg): pass
+    def warning(self, msg): pass
+    def error(self, msg): pass
+
 BASE_DIR        = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR        = os.path.join(BASE_DIR, "data")
 HISTORY_FILE    = os.path.join(DATA_DIR, "history.json")
@@ -141,7 +148,8 @@ def _playlist_ids(playlists: dict) -> set:
 def _fetch_mix(seed_id: str, n: int = MIX_FETCH) -> list:
     url  = f"https://www.youtube.com/watch?v={seed_id}&list=RD{seed_id}"
     opts = {'quiet': True, 'no_warnings': True,
-            'extract_flat': True, 'playlistend': n}
+            'extract_flat': True, 'playlistend': n,
+            'logger': _NullLogger()}
     try:
         with YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
@@ -158,7 +166,8 @@ def _fetch_mix(seed_id: str, n: int = MIX_FETCH) -> list:
 
 
 def _fetch_fallback(seed_id: str, n: int = 10) -> list:
-    opts = {'quiet': True, 'no_warnings': True, 'extract_flat': True}
+    opts = {'quiet': True, 'no_warnings': True, 'extract_flat': True,
+            'logger': _NullLogger()}
     try:
         with YoutubeDL(opts) as ydl:
             info  = ydl.extract_info(
