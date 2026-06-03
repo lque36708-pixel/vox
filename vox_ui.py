@@ -5,6 +5,7 @@ vox_ui.py — Giao diện: UI helpers, fuzzy match/parse, show_header,
 import os
 import sys
 import time
+import re
 
 import vox_state as st
 from vox_state import (
@@ -170,6 +171,7 @@ def progress_worker():
 # ──────────────────────────────────────────────────────────────
 ACCENT = Fore.CYAN
 MUTED  = Style.DIM
+_ANSI_RE = re.compile(r'(\x1b\[[0-9;]*[a-zA-Z])')
 
 def show_header(config):
     if _output_cb:
@@ -202,7 +204,8 @@ def get_prompt_str() -> str:
     if st.current_track:
         icon = "⏸ " if st.is_paused else "▶ "
         state = f" {Fore.YELLOW}{icon}{truncate(st.current_track.get('title', ''), 30)}{Fore.WHITE}"
-    return f"{ACCENT}♪{Fore.WHITE}{state} {ACCENT}›{Fore.WHITE} "
+    prompt = f"{ACCENT}♪{Fore.WHITE}{state} {ACCENT}›{Fore.WHITE} "
+    return _ANSI_RE.sub(lambda m: f'\x01{m.group(1)}\x02', prompt)
 
 def print_prompt():
     st.prompt_needed = False
