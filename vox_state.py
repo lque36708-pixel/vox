@@ -46,7 +46,7 @@ init(autoreset=True)
 # ──────────────────────────────────────────────────────────────
 #  Hằng số & đường dẫn
 # ──────────────────────────────────────────────────────────────
-VERSION           = "v1.0"
+VERSION           = "1.0.0"
 BASE_DIR_PATH     = Path(__file__).resolve().parent
 DATA_DIR_PATH     = BASE_DIR_PATH / "data"
 MPV_DIR_PATH      = BASE_DIR_PATH / "mpv-engine"
