@@ -92,9 +92,8 @@ def error(msg):
 def section(title):
     if _output_cb: _output_cb("section", title); return
     w = min(terminal_width(), 60)
-    print(f"\n{Fore.RED}  {'─' * (w - 4)}")
-    print(f"{Fore.RED}  ◈ {Fore.CYAN}{Style.BRIGHT}{title}{Fore.RESET}")
-    print(f"{Fore.RED}  {'─' * (w - 4)}")
+    label = f"{ACCENT}── {Style.BRIGHT}{title}{Style.RESET_ALL}{ACCENT} " + "─" * max(0, w - len(title) - 8)
+    print(f"\n{label}")
 
 def ask_confirm(message):
     if _confirm_cb: return _confirm_cb(message)
@@ -138,10 +137,10 @@ def print_track_list(tracks, header=None, show_duration=True, page=0):
             dur_str = f"  [{format_time(dur)}]" if dur and show_duration else ""
             _output_cb("track", f"  {marker}. {truncate(t.get('title','?'), 48)}{dl_badge}{dur_str}")
         else:
-            dur_str  = f"  {Fore.WHITE}[{format_time(dur)}]" if dur and show_duration else ""
-            dl_col   = f"  {Fore.GREEN}[DL]" if is_downloaded(t.get('id', '')) else ""
-            marker   = (f"{Fore.RED}►" if is_cur else f"{Fore.YELLOW}{i:02d}")
-            print(f"  {marker}{Fore.WHITE}. {Fore.WHITE}{truncate(t.get('title','?'), 48)}{dl_col}{dur_str}")
+            dur_str  = f"  {MUTED}[{format_time(dur)}]{Style.RESET_ALL}" if dur and show_duration else ""
+            dl_badge = f"  {Fore.GREEN}[DL]{Style.RESET_ALL}" if is_downloaded(t.get('id', '')) else ""
+            marker   = (f"{ACCENT}►{Style.RESET_ALL}" if is_cur else f"{Fore.YELLOW}{i:02d}{Style.RESET_ALL}")
+            print(f"  {marker}. {Fore.WHITE}{truncate(t.get('title','?'), 48)}{Style.RESET_ALL}{dl_badge}{dur_str}")
 
     # Chú thích phân trang (chỉ khi CLI, GUI tự xử lý)
     if not _output_cb and total_pages > 1:
@@ -169,14 +168,8 @@ def progress_worker():
 # ──────────────────────────────────────────────────────────────
 #  Header & Prompt
 # ──────────────────────────────────────────────────────────────
-LOGO = r"""
-  ██╗   ██╗ ██████╗ ██╗  ██╗
-  ██║   ██║██╔═══██╗╚██╗██╔╝
-  ██║   ██║██║   ██║ ╚███╔╝
-  ╚██╗ ██╔╝██║   ██║ ██╔██╗
-   ╚████╔╝ ╚██████╔╝██╔╝ ██╗
-    ╚═══╝   ╚═════╝ ╚═╝  ╚═╝
-"""
+ACCENT = Fore.CYAN
+MUTED  = Style.DIM
 
 def show_header(config):
     if _output_cb:
@@ -192,19 +185,17 @@ def show_header(config):
         return
     os.system('cls' if os.name == 'nt' else 'clear')
     w       = terminal_width()
-    divider = Fore.RED + "═" * min(w, 60)
-    lc      = {"none": Fore.WHITE, "one": Fore.CYAN, "all": Fore.GREEN}.get(st.loop_mode, Fore.WHITE)
-    shuf    = f"{Fore.YELLOW}⇀ SHUFFLE  " if st.shuffle_mode else ""
-    print(f"{Fore.RED}{Style.BRIGHT}{LOGO}")
-    print(f"  {Fore.WHITE}v{VERSION}   {Fore.CYAN}vox — youtube music player")
-    print()
+    divider = ACCENT + "─" * min(w, 60)
+    lc      = {"none": Fore.WHITE, "one": ACCENT, "all": Fore.GREEN}.get(st.loop_mode, Fore.WHITE)
+    shuf    = f"{Fore.YELLOW}SHUFFLE" if st.shuffle_mode else ""
+    print(f"\n  {ACCENT}♫{Fore.WHITE}  VOX {ACCENT}v{VERSION}{Fore.WHITE}  —  {ACCENT}youtube music player")
     print(divider)
-    print(f"  {Fore.WHITE}Queue: {Fore.YELLOW}{len(st.music_queue)} bài  {Fore.WHITE}│  "
-          f"Loop: {lc}{st.loop_mode.upper()}  {Fore.WHITE}│  {shuf}"
-          f"{Fore.WHITE}Vol: {Fore.MAGENTA}{st.volume_level}%")
+    print(f"  {ACCENT}Queue:{Fore.WHITE} {Fore.YELLOW}{len(st.music_queue)}{Fore.WHITE}  │  "
+          f"{ACCENT}Loop:{Fore.WHITE} {lc}{st.loop_mode.upper()}{Fore.WHITE}  │  "
+          f"{ACCENT}Vol:{Fore.WHITE} {Fore.YELLOW}{st.volume_level}%"
+          + (f"  │  {Fore.YELLOW}SHUFFLE" if st.shuffle_mode else ""))
     print(divider)
-    print(f"  {Fore.CYAN}Phím nhanh: {Fore.WHITE}[s] Stop  [p] Pause/Resume  [n] Next  [?] Help")
-    print()
+    print(f"  {ACCENT}[s]{Fore.WHITE}Stop  {ACCENT}[p]{Fore.WHITE}Pause/Res  {ACCENT}[n]{Fore.WHITE}Next  {ACCENT}[?]{Fore.WHITE}Help\n")
 
 def print_prompt():
     st.prompt_needed = False
@@ -212,7 +203,7 @@ def print_prompt():
     if st.current_track:
         icon  = "⏸ " if st.is_paused else "▶ "
         state = f" {Fore.YELLOW}{icon}{truncate(st.current_track.get('title', ''), 30)}{Fore.WHITE}"
-    sys.stdout.write(f"\r{Fore.RED}♫{Fore.WHITE}{state} {Fore.RED}›{Fore.WHITE} ")
+    sys.stdout.write(f"\r{ACCENT}♪{Fore.WHITE}{state} {ACCENT}›{Fore.WHITE} ")
     sys.stdout.flush()
 
 # ──────────────────────────────────────────────────────────────
@@ -283,9 +274,9 @@ def print_help():
     ]
     for cmd, desc in lines:
         if desc is None:
-            _out(f"\n  ▸ {cmd}" if _output_cb else f"\n  {Fore.RED}▸ {Fore.CYAN}{Style.BRIGHT}{cmd}")
+            _out(f"\n  ▸ {cmd}" if _output_cb else f"\n  {ACCENT}▸ {Style.BRIGHT}{cmd}{Style.RESET_ALL}")
         else:
-            _out(f"    {cmd:<40}{desc}" if _output_cb else f"    {Fore.GREEN}{cmd:<40}{Fore.WHITE}{desc}")
+            _out(f"    {cmd:<40}{desc}" if _output_cb else f"    {ACCENT}{cmd:<40}{MUTED}{desc}{Style.RESET_ALL}")
     _out()
 
 # ──────────────────────────────────────────────────────────────
@@ -302,13 +293,13 @@ def show_nowplaying():
     bar  = make_progress_bar(pos or 0, dur or 1, 24)
     icon = "⏸" if st.is_paused else "▶"
     section("Đang Phát")
-    _out(f"  {st.current_track.get('title','?')}")
-    _out(f"  https://youtu.be/{st.current_track.get('id','')}")
-    _out(f"\n  {icon}  {bar}  {format_time(pos)} / {format_time(dur)}")
-    _out(f"\n  Loop: {st.loop_mode.upper()}   "
-         f"Shuffle: {'ON' if st.shuffle_mode else 'OFF'}   "
-         f"Volume: {int(vol) if vol else st.volume_level}%")
-    _out(f"  Queue: {len(st.music_queue)} bài tiếp theo\n")
+    _out(f"  {Style.BRIGHT}{st.current_track.get('title','?')}{Style.RESET_ALL}")
+    _out(f"  {MUTED}https://youtu.be/{st.current_track.get('id','')}{Style.RESET_ALL}")
+    _out(f"\n  {icon}  {ACCENT}{bar}{Fore.WHITE}  {format_time(pos)} / {format_time(dur)}")
+    _out(f"\n  {MUTED}Loop:{Style.RESET_ALL} {st.loop_mode.upper()}   "
+         f"{MUTED}Shuffle:{Style.RESET_ALL} {'ON' if st.shuffle_mode else 'OFF'}   "
+         f"{MUTED}Vol:{Style.RESET_ALL} {int(vol) if vol else st.volume_level}%")
+    _out(f"  {MUTED}Queue:{Style.RESET_ALL} {len(st.music_queue)} bài tiếp theo\n")
 
 # ──────────────────────────────────────────────────────────────
 #  Lock Screen
@@ -359,11 +350,11 @@ def live_nowplaying(config):
         # Không clear — ghi đè từng dòng để không flash
         w      = terminal_width()
         cap    = max(40, w)
-        div    = Fore.RED + "═" * cap
-        lc_map = {"none": Fore.WHITE, "one": Fore.CYAN, "all": Fore.GREEN}
+        div    = ACCENT + "─" * cap
+        lc_map = {"none": Fore.WHITE, "one": ACCENT, "all": Fore.GREEN}
 
         print(f"\n{div}")
-        print(f"  {Fore.RED}♫  {Fore.CYAN}{Style.BRIGHT}NOW PLAYING{Style.RESET_ALL}")
+        print(f"  {ACCENT}♫  {Style.BRIGHT}NOW PLAYING{Style.RESET_ALL}")
         print(f"{div}")
 
         if not st.current_track:
@@ -383,45 +374,44 @@ def live_nowplaying(config):
         dl_tag  = f" {Fore.GREEN}[DL]{Style.RESET_ALL}" if is_downloaded(st.current_track.get('id', '')) else ""
 
         if st.last_active_source == "playlist" and st.last_viewed_playlist_name:
-            _src = f"  {Fore.WHITE}Playlist: {Fore.YELLOW}{st.last_viewed_playlist_name}"
+            _src = f"  {MUTED}Playlist:{Style.RESET_ALL} {Fore.YELLOW}{st.last_viewed_playlist_name}"
         elif st.last_active_source == "feed":
-            _src = f"  {Fore.WHITE}Feed: {Fore.YELLOW}gợi ý"
+            _src = f"  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}feed"
         elif st.last_active_source == "library":
-            _src = f"  {Fore.WHITE}Library: {Fore.YELLOW}nhạc đã tải"
+            _src = f"  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}thư viện"
         elif st.last_active_source == "queue":
-            _src = f"  {Fore.WHITE}Nguồn: {Fore.YELLOW}queue"
+            _src = f"  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}queue"
         elif st.last_active_source == "search":
-            _src = f"  {Fore.WHITE}Nguồn: {Fore.YELLOW}kết quả tìm kiếm"
+            _src = f"  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}kết quả tìm kiếm"
         else:
             _src = ""
 
         print(f"\n  {Fore.YELLOW}{Style.BRIGHT}{truncate(st.current_track.get('title','?'), cap - 4)}{Style.RESET_ALL}{dl_tag}")
         if _src: print(_src)
-        print(f"  {Fore.WHITE}https://youtu.be/{st.current_track.get('id', '')}\n")
-        print(f"  {icon}  {Fore.CYAN}{bar}  {Fore.WHITE}{format_time(pos)} / {format_time(dur)}  {Fore.MAGENTA}({pct}%)")
-        print(f"\n  {Fore.WHITE}Loop: {lc}{st.loop_mode.upper()}{Fore.RESET}   "
-              f"Shuffle: {Fore.CYAN}{'ON' if st.shuffle_mode else 'OFF'}{Fore.RESET}   "
-              f"Vol: {Fore.CYAN}{vol_val}%   "
-              f"Queue: {Fore.YELLOW}{len(st.music_queue)} bài")
+        print(f"  {MUTED}https://youtu.be/{st.current_track.get('id', '')}{Style.RESET_ALL}\n")
+        print(f"  {icon}  {ACCENT}{bar}{Fore.WHITE}  {format_time(pos)} / {format_time(dur)}  {MUTED}({pct}%){Style.RESET_ALL}")
+        print(f"\n  {MUTED}Loop:{Style.RESET_ALL} {lc}{st.loop_mode.upper()}{Fore.RESET}   "
+              f"{MUTED}Shuffle:{Style.RESET_ALL} {Fore.CYAN}{'ON' if st.shuffle_mode else 'OFF'}{Fore.RESET}   "
+              f"{MUTED}Vol:{Style.RESET_ALL} {Fore.CYAN}{vol_val}%   "
+              f"{MUTED}Queue:{Style.RESET_ALL} {Fore.YELLOW}{len(st.music_queue)} bài")
 
-        # Timer line — chỉ hiện khi đang chạy
         try:
             import core as _core
             _ts = _core.timer_status()
             if _ts:
-                print(f"  {Fore.MAGENTA}{_ts}{Fore.RESET}")
+                print(f"  {MUTED}{_ts}{Style.RESET_ALL}")
         except Exception:
             pass
 
         print(f"\n{div}")
-        print(f"  {Fore.CYAN}[s]{Fore.WHITE}Stop  "
-              f"{Fore.CYAN}[p]{Fore.WHITE}Pause  "
-              f"{Fore.CYAN}[b]{Fore.WHITE}Next  "
-              f"{Fore.CYAN}[v]{Fore.WHITE}Prev  "
-              f"{Fore.CYAN}[m/n]{Fore.WHITE}±10s  "
-              f"{Fore.CYAN}[l/k]{Fore.WHITE}Vol±  "
-              f"{Fore.CYAN}[o]{Fore.WHITE}Loop  "
-              f"{Fore.CYAN}[Enter]{Fore.WHITE}Thoát")
+        print(f"  {ACCENT}[s]{Fore.WHITE}Stop   "
+              f"{ACCENT}[p]{Fore.WHITE}Pause   "
+              f"{ACCENT}[b]{Fore.WHITE}Next   "
+              f"{ACCENT}[v]{Fore.WHITE}Prev   "
+              f"{ACCENT}[m/n]{Fore.WHITE}±10s   "
+              f"{ACCENT}[l/k]{Fore.WHITE}Vol±   "
+              f"{ACCENT}[o]{Fore.WHITE}Loop   "
+              f"{ACCENT}[Enter]{Fore.WHITE}Thoát")
 
     if os.name == 'nt':
         import msvcrt
@@ -505,8 +495,8 @@ def live_nowplaying(config):
         def _render_to_lines():
             """Render lockscreen vào list dòng thay vì stdout."""
             cap    = max(40, terminal_width())
-            div    = Fore.RED + '═' * cap + Style.RESET_ALL
-            lc_map = {'none': Fore.WHITE, 'one': Fore.CYAN, 'all': Fore.GREEN}
+            div    = ACCENT + '─' * cap + Style.RESET_ALL
+            lc_map = {'none': Fore.WHITE, 'one': ACCENT, 'all': Fore.GREEN}
 
             from vox_player import get_mpv_property
             from vox_state import is_downloaded as _isdl
@@ -523,7 +513,7 @@ def live_nowplaying(config):
                 st.current_track and _isdl(st.current_track.get('id', ''))) else ''
 
             lines = ['', div,
-                     f'  {Fore.RED}♫  {Fore.CYAN}{Style.BRIGHT}NOW PLAYING{Style.RESET_ALL}',
+                     f'  {ACCENT}♫  {Style.BRIGHT}NOW PLAYING{Style.RESET_ALL}',
                      div, '']
 
             if not st.current_track:
@@ -535,39 +525,39 @@ def live_nowplaying(config):
             lines.append(f'  {Fore.YELLOW}{Style.BRIGHT}{title}{Style.RESET_ALL}{dl_tag}')
 
             if st.last_active_source == 'playlist' and st.last_viewed_playlist_name:
-                lines.append(f'  {Fore.WHITE}Playlist: {Fore.YELLOW}{st.last_viewed_playlist_name}')
+                lines.append(f'  {MUTED}Playlist:{Style.RESET_ALL} {Fore.YELLOW}{st.last_viewed_playlist_name}')
             elif st.last_active_source == 'feed':
-                lines.append(f'  {Fore.WHITE}Feed: {Fore.YELLOW}gợi ý')
+                lines.append(f'  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}feed')
             elif st.last_active_source == 'library':
-                lines.append(f'  {Fore.WHITE}Library: {Fore.YELLOW}nhạc đã tải')
+                lines.append(f'  {MUTED}Nguồn:{Style.RESET_ALL} {Fore.YELLOW}thư viện')
 
-            lines.append(f'  {Fore.WHITE}https://youtu.be/{st.current_track.get("id", "")}')
+            lines.append(f'  {MUTED}https://youtu.be/{st.current_track.get("id", "")}{Style.RESET_ALL}')
             lines.append('')
-            lines.append(f'  {icon}  {Fore.CYAN}{bar}  {Fore.WHITE}{format_time(pos)} / {format_time(dur)}  {Fore.MAGENTA}({pct}%)')
+            lines.append(f'  {icon}  {ACCENT}{bar}{Fore.WHITE}  {format_time(pos)} / {format_time(dur)}  {MUTED}({pct}%){Style.RESET_ALL}')
             lines.append('')
-            lines.append(f'  {Fore.WHITE}Loop: {lc}{st.loop_mode.upper()}{Fore.RESET}   '
-                         f'Shuffle: {Fore.CYAN}{"ON" if st.shuffle_mode else "OFF"}{Fore.RESET}   '
-                         f'Vol: {Fore.CYAN}{vol_val}%   '
-                         f'Queue: {Fore.YELLOW}{len(st.music_queue)} bài')
+            lines.append(f'  {MUTED}Loop:{Style.RESET_ALL} {lc}{st.loop_mode.upper()}{Fore.RESET}   '
+                         f'{MUTED}Shuffle:{Style.RESET_ALL} {Fore.CYAN}{"ON" if st.shuffle_mode else "OFF"}{Fore.RESET}   '
+                         f'{MUTED}Vol:{Style.RESET_ALL} {Fore.CYAN}{vol_val}%   '
+                         f'{MUTED}Queue:{Style.RESET_ALL} {Fore.YELLOW}{len(st.music_queue)} bài')
 
             try:
                 import core as _core
                 _ts = _core.timer_status()
                 if _ts:
-                    lines.append(f'  {Fore.MAGENTA}{_ts}{Fore.RESET}')
+                    lines.append(f'  {MUTED}{_ts}{Style.RESET_ALL}')
             except Exception:
                 pass
 
             lines.append('')
             lines.append(div)
-            lines.append(f'  {Fore.CYAN}[s]{Fore.WHITE}Stop  '
-                         f'{Fore.CYAN}[p]{Fore.WHITE}Pause  '
-                         f'{Fore.CYAN}[b]{Fore.WHITE}Next  '
-                         f'{Fore.CYAN}[v]{Fore.WHITE}Prev  '
-                         f'{Fore.CYAN}[m/n]{Fore.WHITE}±10s  '
-                         f'{Fore.CYAN}[l/k]{Fore.WHITE}Vol±  '
-                         f'{Fore.CYAN}[o]{Fore.WHITE}Loop  '
-                         f'{Fore.CYAN}[Enter]{Fore.WHITE}Thoát')
+            lines.append(f'  {ACCENT}[s]{Fore.WHITE}Stop   '
+                         f'{ACCENT}[p]{Fore.WHITE}Pause   '
+                         f'{ACCENT}[b]{Fore.WHITE}Next   '
+                         f'{ACCENT}[v]{Fore.WHITE}Prev   '
+                         f'{ACCENT}[m/n]{Fore.WHITE}±10s   '
+                         f'{ACCENT}[l/k]{Fore.WHITE}Vol±   '
+                         f'{ACCENT}[o]{Fore.WHITE}Loop   '
+                         f'{ACCENT}[Enter]{Fore.WHITE}Thoát')
             return lines
 
         try:
