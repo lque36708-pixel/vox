@@ -672,7 +672,7 @@ _CMD_TREE = {
     'search':    ['srch', 'serach', 'sarch'],
     'vol':       ['volume', 'voume', 'vlm'],
     'seek':      ['sek', 'seeck'],
-    'mkpl':      ['makepl', 'mkplaylist', 'newpl'],
+    'mkpl':      ['makepl', 'mkplaylist', 'newpl', 'make'],
     'view':      ['veiw', 'vew'],
     'rename':    ['ren', 'rname'],
     'add':       ['ad', 'addd'],
@@ -754,10 +754,11 @@ def _best_match(token: str, candidates: list) -> "tuple[str | None, int]":
 def fuzzy_parse(line: str) -> str:
     if not line.strip():
         return line
-    line = re.sub(r'^rm\s*pl(?:aylist)?\s+', 'remove pl ', line.strip(), flags=re.IGNORECASE)
-    line = re.sub(r'^playpl\s+',             'play pl ',  line.strip(), flags=re.IGNORECASE)
-    line = re.sub(r'^l(?:ock)?\s*s(?:creen)?$', 'ls',    line.strip(), flags=re.IGNORECASE)
-    line = re.sub(r'^live\s+n(?:ow)?\s*p(?:laying)?$', 'ls', line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^(?:rm|remove)\s*pl(?:aylist)?\s+', 'remove pl ', line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^(?:mk|make)\s+pl(?:aylist)?\s+',   'mkpl ',     line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^playpl\s+',                        'play pl ',  line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^l(?:ock)?\s*s(?:creen)?$',         'ls',        line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^live\s+n(?:ow)?\s*p(?:laying)?$',  'ls',        line.strip(), flags=re.IGNORECASE)
 
     parts   = line.strip().split(maxsplit=1)
     raw_cmd = parts[0].lower()
