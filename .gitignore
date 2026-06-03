@@ -1,0 +1,7 @@
+vox_*.deb
+data/
+downloads/
+__pycache__/
+*.pyc
+.venv
+venv/

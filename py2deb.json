@@ -1,0 +1,22 @@
+//This is metadata for packaging app into .deb installer for debian!
+{
+  "package_name": "VOX",
+  "command_name": "vox",
+  "version": "1.0.0",
+  "maintainer": "CommercialCup3335",
+  "description": "",
+  "entrypoint": "vox_cli.py",
+  "target_base": "opt",
+  "ignore_patterns": [
+    ".*",
+    "__pycache__",
+    "*.pyc",
+    ".git",
+    ".venv",
+    "venv",
+    "data",
+    "downloads",
+    "vox_gui.py"
+  ],
+  "icon": ""
+}
