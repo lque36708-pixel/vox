@@ -756,6 +756,7 @@ def fuzzy_parse(line: str) -> str:
         return line
     line = re.sub(r'^(?:rm|remove)\s*pl(?:aylist)?\s+', 'remove pl ', line.strip(), flags=re.IGNORECASE)
     line = re.sub(r'^(?:mk|make)\s+pl(?:aylist)?\s+',   'mkpl ',     line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r'^(?:dl|download)\s*pl(?:aylist)?\s+','dl pl ',    line.strip(), flags=re.IGNORECASE)
     line = re.sub(r'^playpl\s+',                        'play pl ',  line.strip(), flags=re.IGNORECASE)
     line = re.sub(r'^l(?:ock)?\s*s(?:creen)?$',         'ls',        line.strip(), flags=re.IGNORECASE)
     line = re.sub(r'^live\s+n(?:ow)?\s*p(?:laying)?$',  'ls',        line.strip(), flags=re.IGNORECASE)
