@@ -197,13 +197,16 @@ def show_header(config):
     print(divider)
     print(f"  {ACCENT}[s]{Fore.WHITE}Stop  {ACCENT}[p]{Fore.WHITE}Pause/Res  {ACCENT}[n]{Fore.WHITE}Next  {ACCENT}[?]{Fore.WHITE}Help\n")
 
-def print_prompt():
-    st.prompt_needed = False
+def get_prompt_str() -> str:
     state = ""
     if st.current_track:
-        icon  = "⏸ " if st.is_paused else "▶ "
+        icon = "⏸ " if st.is_paused else "▶ "
         state = f" {Fore.YELLOW}{icon}{truncate(st.current_track.get('title', ''), 30)}{Fore.WHITE}"
-    sys.stdout.write(f"\r{ACCENT}♪{Fore.WHITE}{state} {ACCENT}›{Fore.WHITE} ")
+    return f"{ACCENT}♪{Fore.WHITE}{state} {ACCENT}›{Fore.WHITE} "
+
+def print_prompt():
+    st.prompt_needed = False
+    sys.stdout.write("\r" + get_prompt_str())
     sys.stdout.flush()
 
 # ──────────────────────────────────────────────────────────────

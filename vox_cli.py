@@ -22,9 +22,14 @@ import sys
 import threading
 import atexit
 
+try:
+    import readline
+except ImportError:
+    pass
+
 import vox_state as st
 from vox_state import Fore, load_config
-from vox_ui import show_header, print_prompt, fuzzy_parse
+from vox_ui import show_header, get_prompt_str, fuzzy_parse
 from vox_player import (
     auto_next_worker, stop_music,
     cleanup_orphaned_mpv, _cleanup_mpv_ipc_socket,
@@ -61,11 +66,19 @@ def _read_line() -> "str | None":
     """
     Đọc một dòng lệnh từ stdin.
     Trả về None nếu EOF.
+    Arrow up/down navigate lịch sử lệnh (readline).
     """
-    if st.prompt_needed:
-        print_prompt()
-    raw = sys.stdin.readline()
-    if raw == '':       # EOF (Ctrl-D / pipe kết thúc)
+    if not st.prompt_needed:
+        try:
+            raw = input()
+        except EOFError:
+            return None
+        st.prompt_needed = True
+        return raw.strip()
+    st.prompt_needed = False
+    try:
+        raw = input("\r" + get_prompt_str())
+    except EOFError:
         return None
     st.prompt_needed = True
     return raw.strip()
