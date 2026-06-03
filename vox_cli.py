@@ -77,7 +77,7 @@ def _read_line() -> "str | None":
         return raw.strip()
     st.prompt_needed = False
     try:
-        raw = input("\r" + get_prompt_str())
+        raw = input(get_prompt_str())
     except EOFError:
         return None
     st.prompt_needed = True
